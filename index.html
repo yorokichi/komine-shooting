@@ -38,10 +38,21 @@
   }
   #start-screen {
     background-color: #000;
-    background-image: url('title.jpeg');
+    background-image: url('title.png');
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
+  }
+  #setsumei-screen {
+    background-color: #fff;
+    background-image: url('setsumei.png');
+    background-position: top center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 22px 24px 0;
+    z-index: 15;
   }
   #gameover-screen {
     background: rgba(0, 0, 0, 0.85);
@@ -63,15 +74,27 @@
   .manual span.red { color: #ff5252; font-weight: bold; }
   .manual span.cyan { color: #40c4ff; font-weight: bold; }
   .manual span.yellow { color: #ffd740; font-weight: bold; }
+  .btn-row {
+    display: flex; gap: 8px; justify-content: center; width: 100%;
+  }
   button {
     font-family: 'DotGothic16', monospace, sans-serif;
-    font-size: 18px; padding: 12px 28px;
+    font-size: 17px; padding: 11px 22px;
     background: #e60012; color: #fff;
     border: 3px solid #fff; border-radius: 4px;
     cursor: pointer; margin: 4px;
     box-shadow: 0 4px 0 #800000;
   }
   button:active { transform: translateY(3px); box-shadow: 0 1px 0 #800000; }
+  button.sub-btn {
+    background: #37474f;
+    box-shadow: 0 4px 0 #1c262b;
+  }
+  #back-btn {
+    font-size: 16px;
+    padding: 10px 24px;
+    margin: 0;
+  }
   button.x-btn { background: #1da1f2; box-shadow: 0 4px 0 #0d5c8f; font-size: 15px; }
   #bgm-btn {
     position: absolute; top: 6px; right: 6px;
@@ -105,7 +128,15 @@
       ・<span class="yellow">armor</span>：10秒無敵（通常⇔フルアーマー点滅）<br>
       ・<span class="red">コミネロゴ</span>：ターボファン3段階強化 / <span class="cyan">ソフト</span>：ライフ+1
     </div>
-    <button id="start-btn" type="button">出撃する（START）</button>
+    <div class="btn-row">
+      <button id="start-btn" type="button">出撃する</button>
+      <button id="setsumei-btn" type="button" class="sub-btn">説明</button>
+    </div>
+  </div>
+
+  <!-- 説明画面 -->
+  <div id="setsumei-screen" class="overlay hidden">
+    <button id="back-btn" type="button" class="sub-btn">戻る</button>
   </div>
 
   <!-- ゲームオーバー・クリア画面 -->
@@ -126,10 +157,13 @@ const W = canvas.width;
 const H = canvas.height;
 
 const startScreen = document.getElementById('start-screen');
+const setsumeiScreen = document.getElementById('setsumei-screen');
 const gameoverScreen = document.getElementById('gameover-screen');
 const stageBanner = document.getElementById('stage-banner');
 const bgmBtn = document.getElementById('bgm-btn');
 const startBtn = document.getElementById('start-btn');
+const setsumeiBtn = document.getElementById('setsumei-btn');
+const backBtn = document.getElementById('back-btn');
 const retryBtn = document.getElementById('retry-btn');
 const shareXBtn = document.getElementById('share-x-btn');
 
@@ -461,18 +495,31 @@ function initGame() {
   boss = null;
   state = 'PLAY';
   startScreen.classList.add('hidden');
+  setsumeiScreen.classList.add('hidden');
   gameoverScreen.classList.add('hidden');
   showBanner('STAGE 1<br>ワインディング');
   ensureAudio();
   startBGM('stage');
 }
 
+function showSetsumei() {
+  startScreen.classList.add('hidden');
+  setsumeiScreen.classList.remove('hidden');
+}
+
+function backToTitle() {
+  setsumeiScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+}
+
 function shareToX() {
-  const text = `【コミネシューティング！】\n鉄馬戦士コミネマンで迷惑怪人たちを撃退！\n到達：STAGE ${stage} / スコア：${score}点\n#コミネマン #バイクゲーム`;
+  const text = `『コミネシューティング！』をプレイしたよ！\nコミネマンを操作してターボファンで迷惑怪人を撃退せよ！\nスコア：${score}点\n\nhttps://yorokichi.github.io/komine-shooting/\n#コミネシューティング`;
   window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
 }
 
 startBtn.addEventListener('click', initGame);
+setsumeiBtn.addEventListener('click', showSetsumei);
+backBtn.addEventListener('click', backToTitle);
 retryBtn.addEventListener('click', initGame);
 shareXBtn.addEventListener('click', shareToX);
 bgmBtn.addEventListener('click', toggleBGM);
